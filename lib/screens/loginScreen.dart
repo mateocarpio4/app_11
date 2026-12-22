@@ -1,5 +1,6 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:app_fire/main.dart' show supabase;
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class Loginscreen extends StatefulWidget {
   const Loginscreen({super.key});
@@ -21,42 +22,48 @@ class _LoginscreenState extends State<Loginscreen> {
   }
 
   Future<void> login() async {
+    if (_cargando) return;
+
     final correo = _correo.text.trim();
     final contrasenia = _contrasenia.text;
+    final avisos = ScaffoldMessenger.of(context);
+    avisos.clearSnackBars();
     if (correo.isEmpty || contrasenia.isEmpty) {
-      _mostrarError('Ingresa tu correo y contraseña.');
+      avisos.showSnackBar(
+        const SnackBar(content: Text('Ingresa tu correo y contraseña.')),
+      );
       return;
     }
 
     setState(() => _cargando = true);
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      final respuesta = await supabase.auth.signInWithPassword(
         email: correo,
         password: contrasenia,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).clearSnackBars();
-      Navigator.pushNamed(context, '/guardar');
-    } on FirebaseAuthException catch (e) {
+      if (respuesta.session == null) {
+        avisos.showSnackBar(
+          const SnackBar(content: Text('No se pudo iniciar sesión.')),
+        );
+        return;
+      }
+
+      Navigator.pushReplacementNamed(context, '/guardar');
+    } on AuthException catch (error) {
       if (!mounted) return;
-      final mensaje = switch (e.code) {
-        'invalid-email' => 'Revisa el formato del correo.',
-        'invalid-credential' ||
-        'user-not-found' ||
-        'wrong-password' => 'Correo o contraseña incorrectos.',
-        'network-request-failed' => 'Revisa tu conexión a internet.',
+      final mensaje = switch (error.code) {
+        'invalid_credentials' => 'Correo o contraseña incorrectos.',
+        'email_not_confirmed' => 'Confirma tu correo antes de iniciar sesión.',
+        'over_request_rate_limit' => 'Espera un momento antes de reintentar.',
+        _ when error is AuthRetryableFetchException =>
+          'Revisa tu conexión a internet e inténtalo de nuevo.',
         _ => 'No se pudo iniciar sesión. Inténtalo de nuevo.',
       };
-      _mostrarError(mensaje);
+      avisos.showSnackBar(SnackBar(content: Text(mensaje)));
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
-  }
-
-  void _mostrarError(String mensaje) {
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(mensaje)));
   }
 
   @override
@@ -68,16 +75,18 @@ class _LoginscreenState extends State<Loginscreen> {
           TextField(
             controller: _correo,
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
             decoration: const InputDecoration(labelText: 'Correo'),
           ),
           TextField(
             controller: _contrasenia,
             obscureText: true,
+            onSubmitted: (_) => login(),
             decoration: const InputDecoration(labelText: 'Contraseña'),
           ),
           FilledButton(
             onPressed: _cargando ? null : login,
-            child: const Text('Login'),
+            child: Text(_cargando ? 'Ingresando…' : 'Login'),
           ),
         ],
       ),

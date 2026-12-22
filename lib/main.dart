@@ -3,16 +3,21 @@ import 'package:app_fire/screens/listaScreen.dart';
 import 'package:app_fire/screens/loginScreen.dart';
 import 'package:app_fire/screens/registroScreen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-//firebase con flutter
-import 'package:firebase_core/firebase_core.dart';
-import 'firebase_options.dart';
+
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Supabase.initialize(
+    url: 'https://aagdmkjytzqswoiokboi.supabase.co',
+    publishableKey: 'sb_publishable_LGi5i-KyT7nyEihbYbTH1w_BhvWpHm2',
+  );
+
   runApp(AppFire());
 }
+
+// Get a reference your Supabase client
+final supabase = Supabase.instance.client;
 
 class AppFire extends StatelessWidget {
   const AppFire({super.key});
@@ -20,7 +25,7 @@ class AppFire extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      initialRoute: '/guardar',
+      initialRoute: '/',
 
       routes: {
         '/': (context) => Loginscreen(),

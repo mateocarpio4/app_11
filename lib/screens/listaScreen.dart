@@ -1,4 +1,3 @@
-import 'package:firebase_database/firebase_database.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Listascreen extends StatelessWidget{
@@ -13,25 +12,8 @@ class Listascreen extends StatelessWidget{
   }
 }
 
-//LEER DESDE FIRIBASE
-
 Future <List> leer() async {
-  final snapshot = await FirebaseDatabase.instance.ref("dinosaurios/").get();
-
-  if(!snapshot.exists){
-    return [];
-  }
-
-  return snapshot.children.map((dinosaurio){
-    final data = Map.from(dinosaurio.value as Map);
-
-    return {
-      'id': dinosaurio.key,
-      'nombre': data['nombre'],
-      'peso': data['peso']
-    };
-  }).toList();
-
+  return [];
 }
 
 
