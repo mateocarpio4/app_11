@@ -20,7 +20,7 @@ class AppFire extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      initialRoute: '/guardar',
+      initialRoute: '/leer',
 
       routes: {
         '/': (context) => Loginscreen(),
